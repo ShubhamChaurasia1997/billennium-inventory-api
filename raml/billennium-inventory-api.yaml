@@ -1,0 +1,440 @@
+openapi: 3.0.0
+info:
+  version: 1.0.0
+  title: Billennium Inventory API
+  description: API for managing products and orders in the inventory system. Fully Salesforce agent-compliant.
+
+x-sfdc:
+    agent:
+        topic:
+            name: b_inventory_api
+            classificationDescription: This topic is about managing inventory, products, and orders using the Inventory API.
+            scope: Handle product CRUD, stock quantity/status, and order operations only.
+            instructions:
+                - Always use the correct endpoint.
+                - Validate IDs before operations.
+                - Only expose non-sensitive info; mark sensitive fields with privacy metadata.
+paths:
+  /products:
+    get:
+      summary: List all products
+      description: Retrieve all products as a flattened string list.
+      operationId: listProducts
+      x-sfdc:
+        agent:
+          action:
+            publishAsAgentAction: true
+      parameters:
+        - in: query
+          name: requestId
+          required: true
+          schema:
+            type: string
+          description: Correlation ID for the request.
+          x-sfdc:
+            agent:
+              action:
+                isUserInput: true
+      responses:
+        '200':
+          description: Flattened list of products retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductListResponse'
+
+    post:
+      summary: Add a new product
+      description: Add a new product using a flattened string format for product details.
+      operationId: addProduct
+      x-sfdc:
+        agent:
+          action:
+            publishAsAgentAction: true
+      requestBody:
+        required: true
+        description: Flattened string containing all product details to create a new product.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+      responses:
+        '200':
+          description: Product added successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+
+  /products/{productId}:
+    get:
+      summary: Retrieve product details
+      description: Get full details of a product as a single flattened string.
+      operationId: getProductById
+      x-sfdc:
+        agent:
+          action:
+            publishAsAgentAction: true
+      parameters:
+        - name: productId
+          in: path
+          description: Unique identifier of the product.
+          required: true
+          schema:
+            type: string
+          x-sfdc:
+            agent:
+              action:
+                isUserInput: true
+        - name: requestId
+          in: query
+          description: Correlation ID for the request.
+          required: true
+          schema:
+            type: string
+          x-sfdc:
+            agent:
+              action:
+                isUserInput: true
+      responses:
+        '200':
+          description: Product details retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+
+    put:
+      summary: Update a product
+      description: Update product details using a flattened string.
+      operationId: updateProduct
+      x-sfdc:
+        agent:
+          action:
+            publishAsAgentAction: true
+      parameters:
+        - name: productId
+          in: path
+          description: Unique identifier of the product.
+          required: true
+          schema:
+            type: string
+          x-sfdc:
+            agent:
+              action:
+                isUserInput: true
+      requestBody:
+        required: true
+        description: Flattened string containing updated product details for the specified product ID.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+      responses:
+        '200':
+          description: Product updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductResponse'
+
+    delete:
+      summary: Delete a product
+      description: Delete a product by ID. Response returns deleted product ID as string.
+      operationId: deleteProduct
+      x-sfdc:
+        agent:
+          action:
+            publishAsAgentAction: true
+      parameters:
+        - name: productId
+          in: path
+          description: Unique identifier of the product to delete.
+          required: true
+          schema:
+            type: string
+          x-sfdc:
+            agent:
+              action:
+                isUserInput: true
+      responses:
+        '200':
+          description: Product deleted successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDeleteResponse'
+
+  /products/{productId}/quantity:
+    get:
+      summary: Get product quantity
+      description: Retrieve current product quantity in a flat string format.
+      operationId: getProductQuantity
+      x-sfdc:
+        agent:
+          action:
+            publishAsAgentAction: true
+      parameters:
+        - name: productId
+          in: path
+          description: Unique identifier of the product.
+          required: true
+          schema:
+            type: string
+          x-sfdc:
+            agent:
+              action:
+                isUserInput: true
+        - name: requestId
+          in: query
+          description: Correlation ID for the request.
+          required: true
+          schema:
+            type: string
+          x-sfdc:
+            agent:
+              action:
+                isUserInput: true
+      responses:
+        '200':
+          description: Product quantity retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuantityResponse'
+
+    put:
+      summary: Update product quantity
+      description: Update product quantity using a flat string.
+      operationId: updateProductQuantity
+      x-sfdc:
+        agent:
+          action:
+            publishAsAgentAction: true
+      parameters:
+        - name: productId
+          in: path
+          description: Unique identifier of the product.
+          required: true
+          schema:
+            type: string
+          x-sfdc:
+            agent:
+              action:
+                isUserInput: true
+      requestBody:
+        required: true
+        description: Flattened string specifying the new quantity for the product.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductQuantityRequest'
+      responses:
+        '200':
+          description: Product quantity updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuantityResponse'
+
+  /products/{productId}/status:
+    get:
+      summary: Get product availability status
+      description: Retrieve availability status as a flat string (e.g., "In Stock").
+      operationId: getProductStatus
+      x-sfdc:
+        agent:
+          action:
+            publishAsAgentAction: true
+      parameters:
+        - name: productId
+          in: path
+          description: Unique identifier of the product.
+          required: true
+          schema:
+            type: string
+          x-sfdc:
+            agent:
+              action:
+                isUserInput: true
+        - name: requestId
+          in: query
+          description: Correlation ID for the request.
+          required: true
+          schema:
+            type: string
+          x-sfdc:
+            agent:
+              action:
+                isUserInput: true
+      responses:
+        '200':
+          description: Product status retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductStatusResponse'
+
+  /orders:
+    post:
+      summary: Place a new order
+      description: Create a new order using flattened string input.
+      operationId: placeOrder
+      x-sfdc:
+        agent:
+          action:
+            publishAsAgentAction: true
+      requestBody:
+        required: true
+        description: Flattened string containing order details.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+      responses:
+        '200':
+          description: Order placed successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+
+  /orders/{orderId}:
+    get:
+      summary: Retrieve order details
+      description: Get order details in a flattened string format.
+      operationId: getOrderById
+      x-sfdc:
+        agent:
+          action:
+            publishAsAgentAction: true
+      parameters:
+        - name: orderId
+          in: path
+          description: Unique identifier of the order.
+          required: true
+          schema:
+            type: string
+          x-sfdc:
+            agent:
+              action:
+                isUserInput: true
+        - name: requestId
+          in: query
+          description: Correlation ID for the request.
+          required: true
+          schema:
+            type: string
+          x-sfdc:
+            agent:
+              action:
+                isUserInput: true
+      responses:
+        '200':
+          description: Order details retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+
+components:
+  schemas:
+    ProductRequest:
+      type: object
+      properties:
+        productData:
+          type: string
+          description: Flattened product data "productId:name:description:price:quantity"
+          example: "P123:Keyboard:Wireless Keyboard:49.99:20"
+      additionalProperties: false
+      required:
+        - productData
+
+    ProductResponse:
+      type: object
+      properties:
+        productDetails:
+          type: string
+          description: Flattened product details "productId:name:description:price:quantity"
+          example: "P123:Keyboard:Wireless Keyboard:49.99:20"
+      additionalProperties: false
+      required:
+        - productDetails
+
+    ProductDeleteResponse:
+      type: object
+      properties:
+        deletedProductId:
+          type: string
+          description: ID of the deleted product
+          example: "P123"
+      additionalProperties: false
+      required:
+        - deletedProductId
+
+    QuantityResponse:
+      type: object
+      properties:
+        quantityDetails:
+          type: string
+          description: Flattened product quantity "productId:quantity:lastUpdatedDateTime"
+          example: "P123:20:2025-09-15T12:00:00Z"
+      additionalProperties: false
+      required:
+        - quantityDetails
+
+    ProductQuantityRequest:
+      type: object
+      properties:
+        quantityData:
+          type: string
+          description: Flattened update "productId:newQuantity"
+          example: "P123:25"
+      additionalProperties: false
+      required:
+        - quantityData
+
+    ProductStatusResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          description: Availability status of the product
+          example: "In Stock"
+      additionalProperties: false
+      required:
+        - status
+
+    OrderRequest:
+      type: object
+      properties:
+        orderData:
+          type: string
+          description: Flattened order data "orderId:customerId:productId-qty,...:totalAmount:status"
+          example: "O789:C456:P123-2,P456-5:149.99:Placed"
+      additionalProperties: false
+      required:
+        - orderData
+
+    OrderResponse:
+      type: object
+      properties:
+        orderDetails:
+          type: string
+          description: Flattened order details "orderId:customerId:productId-qty,...:totalAmount:status"
+          example: "O789:C456:P123-2,P456-5:149.99:Placed"
+      additionalProperties: false
+      required:
+        - orderDetails
+
+    ProductListResponse:
+      type: object
+      properties:
+        products:
+          type: string
+          description: Flattened list of products "productId:name:desc:price:qty;productId:name:desc:price:qty;..."
+          example: "P123:Keyboard:Wireless Keyboard:49.99:20;P124:Mouse:Wireless Mouse:29.99:50"
+      additionalProperties: false
+      required:
+        - products
+

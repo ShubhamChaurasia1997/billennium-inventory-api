@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:api-gateway="http://www.mulesoft.org/schema/mule/api-gateway" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd 
+http://www.mulesoft.org/schema/mule/api-gateway http://www.mulesoft.org/schema/mule/api-gateway/current/mule-api-gateway.xsd">
+    <http:listener-config name="billennium-inventory-api-httpListenerConfig">
+        <http:listener-connection host="0.0.0.0" port="8081" />
+    </http:listener-config>
+    <apikit:config name="billennium-inventory-api-config" api="resource::0b150408-6e58-4a15-9115-daeffa95e6e4:billennium-inventory-api:1.0.0:oas:zip:billennium-inventory-api.yaml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+    <api-gateway:autodiscovery apiId="20517533" ignoreBasePath="true" doc:name="API Autodiscovery" doc:id="5cbee78c-53d2-4857-b475-0711730c064a" flowRef="billennium-inventory-api-main" />
+	<flow name="billennium-inventory-api-main">
+        <http:listener config-ref="billennium-inventory-api-httpListenerConfig" path="/api/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body><![CDATA[#[payload]]]></http:body>
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="billennium-inventory-api-config" />
+        <error-handler>
+            <on-error-propagate type="APIKIT:BAD_REQUEST">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Bad request"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">400</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:METHOD_NOT_ALLOWED">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Method not allowed"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">405</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_ACCEPTABLE">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not acceptable"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">406</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Unsupported media type"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">415</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_IMPLEMENTED">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not Implemented"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">501</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+     <flow name="put:\products\(productId):application\json:billennium-inventory-api-config">
+        <ee:transform doc:name="Transform Message">
+            <ee:variables>
+                <ee:set-variable variableName="productId">attributes.uriParams.'productId'</ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+        <logger level="INFO" message="put:\products\(productId):application\json:billennium-inventory-api-config" />
+    </flow>
+    <flow name="delete:\products\(productId):billennium-inventory-api-config">
+        <ee:transform doc:name="Transform Message">
+            <ee:variables>
+                <ee:set-variable variableName="productId">attributes.uriParams.'productId'</ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+        <logger level="INFO" message="delete:\products\(productId):billennium-inventory-api-config" />
+		<ee:transform doc:name="Transform Message" doc:id="0c00bda5-5661-4bcf-97d9-02d8b68846ff" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"deletedProductId": "product id "++ attributes.uriParams.'productId' as String ++ " deleted from DB"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+    </flow>
+    <flow name="get:\products:billennium-inventory-api-config">
+        <logger level="INFO" doc:name="Logger" doc:id="d6522492-feaa-430d-b1a7-b419e2c6d8ec" message="#[attributes]"/>
+		<logger level="INFO" doc:name="Logger" doc:id="ccd9d78b-c4e3-4a41-976f-f95e7fdfc4ef" message="#[payload]"/>
+		<ee:transform doc:name="Transform Message" doc:id="03b4b2a5-e6bd-494d-a1c2-1889427cab4b">
+      <ee:variables>
+        <ee:set-variable variableName="productId"><![CDATA[2]]></ee:set-variable>
+      </ee:variables>
+    </ee:transform>
+    <ee:transform doc:name="Transform Message" doc:id="851675e5-3298-4d47-93d0-7472fa8f95cb" >
+      <ee:message >
+        <ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  "products": "P123:Keyboard:Wireless Keyboard:49.99:20;P124:Mouse:Wireless Mouse:29.99:50"
+}
+]]></ee:set-payload>
+      </ee:message>
+    </ee:transform>
+    <logger level="INFO" message="get:\products:billennium-inventory-api-config" />
+		<logger level="INFO" doc:name="Logger" doc:id="4f928bd5-7f7d-4db6-ad11-a1bc6d78e77c" message="#[payload]"/>
+    </flow>
+    <flow name="get:\products\(productId):billennium-inventory-api-config">
+		<logger level="INFO" doc:name="Logger" doc:id="4e039485-503c-48a2-9537-9ec238af5096" message="#[attributes]"/>
+		<ee:transform doc:name="Transform Message1" doc:id="e15d4c0e-f403-4750-ad66-4334cbd2c67a">
+      <ee:variables>
+        <ee:set-variable variableName="productId"><![CDATA[attributes.uriParams.'productId']]></ee:set-variable>
+      </ee:variables>
+    </ee:transform>
+    <logger level="INFO" doc:name="Logger" doc:id="b0ac6bfa-4a50-4462-85d7-d02a7db963f1" message="#[attributes.uriParams.'productId']"/>
+    <logger level="INFO" message="#[vars.productId]" />
+    <ee:transform doc:name="Transform Message" doc:id="7aa8e76f-c690-4f08-b2fa-c88c38ebf53e">
+      <ee:message>
+        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{productDetails:"P123:Keyboard:Wireless Keyboard:49.99:20"}]]></ee:set-payload>
+      </ee:message>
+    </ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="fa98a536-910c-4390-9dfd-48484ac4c9f4" message="#[payload]"/>
+    </flow>
+    <flow name="get:\products\(productId)\quantity:billennium-inventory-api-config">
+        <ee:transform doc:name="Transform Message">
+            <ee:variables>
+                <ee:set-variable variableName="productId">attributes.uriParams.'productId'</ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+        <ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  quantity: randomInt(1000)
+}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+    <flow name="get:\products\(productId)\status:billennium-inventory-api-config">
+        <ee:transform doc:name="Transform Message">
+            <ee:variables>
+                <ee:set-variable variableName="productId">attributes.uriParams.'productId'</ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+        <ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+var prodStatus=["In Stock", "Out of Stock","Low in Stock"]
+---
+{
+  status: prodStatus[randomInt(3)]
+}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+    <flow name="post:\products:application\json:billennium-inventory-api-config">
+        <logger level="INFO" message="post:\products:application\json:billennium-inventory-api-config" />
+		<ee:transform doc:name="Transform Message" doc:id="f5dfebc5-9f94-4401-ac05-5fd922ed7ed7" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"msg":"product successfully added in inventory"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+    </flow>
+    <flow name="get:\orders\(orderId):billennium-inventory-api-config">
+        <ee:transform doc:name="Transform Message">
+            <ee:variables>
+                <ee:set-variable variableName="orderId">attributes.uriParams.'orderId'</ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+        <ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  orderId: 456,
+  customerId: 123,
+  items: [
+    {
+      productId: 1,
+      quantity: 2
+    }, 
+    {
+      productId: 3,
+      quantity: 1
+    }
+  ],
+  totalPrice: 51.98,
+  status: "Placed",
+  createdAt: "2024-12-19T10:00:00Z"
+} as Object {encoding: "UTF-8", mediaType: "application/json"}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+    <flow name="post:\orders:application\json:billennium-inventory-api-config">
+        <ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  orderId: 456,
+  customerId: 123,
+  items: [
+    {
+      productId: 1,
+      quantity: 2
+    }, 
+    {
+      productId: 3,
+      quantity: 1
+    }
+  ],
+  totalPrice: 51.98,
+  status: "Placed",
+  createdAt: "2024-12-19T10:00:00Z"
+} as Object {encoding: "UTF-8", mediaType: "application/json"}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+</mule>

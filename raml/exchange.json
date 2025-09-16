@@ -1,0 +1,15 @@
+{
+  "main": "billennium-inventory-api.yaml",
+  "name": "billennium-inventory-api",
+  "classifier": "oas",
+  "organizationId": "0b150408-6e58-4a15-9115-daeffa95e6e4",
+  "descriptorVersion": "1.0.0",
+  "tags": [
+    "sf-api-catalog",
+    "sf-api-topic"
+  ],
+  "groupId": "0b150408-6e58-4a15-9115-daeffa95e6e4",
+  "assetId": "billennium-inventory-api",
+  "version": "1.0.0",
+  "apiVersion": "v1"
+}
